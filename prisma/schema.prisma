@@ -1,0 +1,96 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  role      String   @default("STUDENT") // "STUDENT", "COACH", "PARENT", "ADMIN"
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  studentProfile Student?
+  coachProfile   Coach?
+}
+
+model Student {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id])
+  batchId   String?
+  batch     Batch?   @relation(fields: [batchId], references: [id])
+  
+  dateOfBirth DateTime
+  bloodGroup  String?
+  
+  // Relations
+  fees         FeeRecord[]
+  certificates Certificate[]
+  attendance   Attendance[]
+}
+
+model Coach {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id])
+  
+  specialization String // e.g., "Batting", "Bowling", "Fielding"
+  experience     Int    // Years
+  
+  // Relations
+  batches Batch[]
+}
+
+model Batch {
+  id          String   @id @default(cuid())
+  name        String
+  schedule    String   // e.g., "Mon-Wed-Fri 4PM-6PM"
+  capacity    Int
+  
+  coachId     String?
+  coach       Coach?   @relation(fields: [coachId], references: [id])
+  
+  students    Student[]
+}
+
+model FeeRecord {
+  id          String   @id @default(cuid())
+  studentId   String
+  student     Student  @relation(fields: [studentId], references: [id])
+  
+  amount      Float
+  status      String   @default("PENDING") // "PAID", "PENDING", "OVERDUE"
+  dueDate     DateTime
+  paidDate    DateTime?
+  method      String?
+}
+
+model Certificate {
+  id          String   @id @default(cuid())
+  studentId   String
+  student     Student  @relation(fields: [studentId], references: [id])
+  
+  title       String
+  type        String   // "COMPLETION", "ACHIEVEMENT", "PARTICIPATION"
+  issueDate   DateTime @default(now())
+}
+
+model Attendance {
+  id          String   @id @default(cuid())
+  studentId   String
+  student     Student  @relation(fields: [studentId], references: [id])
+  
+  date        DateTime @default(now())
+  status      String   // "PRESENT", "ABSENT", "LATE"
+}
