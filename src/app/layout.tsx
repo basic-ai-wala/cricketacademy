@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
+import WhatsAppWidget from "@/components/WhatsAppWidget";
 // import Footer from "@/components/Footer";
 
 const outfit = Outfit({
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Navbar />
         <main className="flex-1 flex flex-col">
           {children}
+          <WhatsAppWidget />
         </main>
         {/* <Footer /> */}
       </body>
